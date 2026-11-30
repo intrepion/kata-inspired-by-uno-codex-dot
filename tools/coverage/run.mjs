@@ -60,7 +60,7 @@ if (out) {
 } else {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-relay-coverage-'));
   try {
-    const tests = ['tests/coverage/entry.test.mjs', 'tests/coverage/wild.test.mjs'];
+    const tests = ['tests/coverage/entry.node.mjs', 'tests/coverage/wild.node.mjs'];
     for (const test of tests) fs.accessSync(new URL(test, root), fs.constants.R_OK);
     const vitest = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'tools/coverage/vitest.mjs'],
       { cwd: root, stdio: 'inherit', env: { ...process.env, PRISM_VITEST_RAW: dir } });
