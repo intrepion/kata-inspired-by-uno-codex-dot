@@ -9,7 +9,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "check": "npm run typecheck && npm test && npm run build",
-    "start": "node scripts/launch.mjs"
+    "start": "node scripts/launch.mjs",
+    "coverage": "node tools/coverage/run.mjs"
   },
   "devDependencies": {
     "prettier": "^3.9.10",
