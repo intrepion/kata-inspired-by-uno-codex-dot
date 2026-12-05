@@ -22,3 +22,48 @@ it("rejects a nonwild top discard with a different active spectrum", () => {
   s.active = s.active === "mint" ? "gold" : "mint";
   expect(decode(encode(s))).toBeNull();
 });
+
+it("rejects impossible turn metadata without mutating the valid save", () => {
+  const valid = newMatch(29);
+  const raw = encode(valid);
+  const malformed = [
+    { current: 3 },
+    { direction: 0 },
+    { phase: "waiting" },
+    { round: 0 },
+    { revision: -1 },
+    { blocked: 4 },
+    { declared: true },
+    { scores: [250, 0, 0] },
+    { scores: [0, -1, 0] },
+    { winner: 1 },
+    { drawn: valid.hands[0][0].id },
+    { log: ["x".repeat(201)] },
+  ];
+  for (const patch of malformed) {
+    expect(
+      decode(JSON.stringify({ ...valid, ...patch })),
+      JSON.stringify(patch),
+    ).toBeNull();
+  }
+  expect(decode(raw)).toEqual(valid);
+});
+
+it("rejects changed card faces even when all canonical IDs are present", () => {
+  const valid = newMatch(34);
+  const original = encode(valid);
+  const card = valid.deck[0];
+  for (const patch of [
+    { kind: card.kind === "number" ? "reverse" : "number" },
+    { spectrum: card.spectrum === "coral" ? "mint" : "coral" },
+    { value: card.value + 1 },
+  ]) {
+    const changed = { ...card, ...patch };
+    expect(
+      decode(
+        JSON.stringify({ ...valid, deck: [changed, ...valid.deck.slice(1)] }),
+      ),
+    ).toBeNull();
+  }
+  expect(decode(original)).toEqual(valid);
+});
