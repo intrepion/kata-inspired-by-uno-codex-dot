@@ -10,3 +10,13 @@ The entry tests use in-memory DOM, storage, and timers to invoke the actual
 app callbacks. They check dialog state, keyboard guards, save/resume, and stale
 bot timer cancellation. They do not verify real browser behavior, rendering,
 physical input, or background-page scheduling.
+
+## Optional instrumented Chromium check
+
+With dependencies installed and Chromium available, run
+`PRISM_COVERAGE_BROWSER=1 CHROMIUM_EXECUTABLE=/path/to/chromium npm run coverage`.
+Omit the executable override when the pinned Playwright Chromium is installed.
+The opt-in run starts an instrumented site on loopback, tests Draw Four
+restoration, rematch cancellation, and recovery from corrupt or denied
+storage. It joins browser and unit counters.
+The standard CI job still runs only the original coverage suites.

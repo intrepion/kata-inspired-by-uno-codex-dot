@@ -72,6 +72,12 @@ if (out) {
       { cwd: root, stdio: 'inherit', env: { ...process.env, PRISM_NODE_RAW_COVERAGE_DIR: dir } });
     if (run.error) throw run.error;
     if (run.status !== 0) throw new Error('Prism Relay tests failed.');
+    if (process.env.PRISM_COVERAGE_BROWSER === '1') {
+      const browser = spawnSync(process.execPath, ['tools/coverage/browser.mjs', dir],
+        { cwd: root, stdio: 'inherit', timeout: 120000 });
+      if (browser.error) throw browser.error;
+      if (browser.status !== 0) throw new Error('Prism Relay Chromium probe failed.');
+    }
     const map = libCoverage.createCoverageMap(zero);
     const observed = new Set();
     const origins = new Set();
@@ -85,11 +91,13 @@ if (out) {
           }
         }
         observed.add(name);
-        origins.add(file.startsWith('vitest-') ? 'vitest' : 'node');
+        origins.add(file.startsWith('vitest-') ? 'vitest' : file.startsWith('chromium-') ? 'chromium' : 'node');
       }
       map.merge(raw);
     }
-    if (origins.size !== 2) throw new Error('Missing one coverage runner.');
+    if (origins.size !== (process.env.PRISM_COVERAGE_BROWSER === '1' ? 3 : 2)) {
+      throw new Error('Missing one coverage runner.');
+    }
     if (observed.size !== files.length) throw new Error('Missing authored runtime observations.');
     for (const kind of ['lines', 'branches']) {
       const { covered, total } = map.getCoverageSummary()[kind];
