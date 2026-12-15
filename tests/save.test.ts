@@ -67,3 +67,14 @@ it("rejects changed card faces even when all canonical IDs are present", () => {
   }
   expect(decode(original)).toEqual(valid);
 });
+
+it("rejects impossible drawn cards, misplaced challenges and invalid winners",()=>{
+ const s=newMatch(20);
+ for(const patch of [
+   {winner:5},
+   {phase:"drawn",drawn:s.deck[0].id},
+   {challenge:{offender:2,illegal:false,pendingWin:false}},
+   {phase:"round",winner:null,blocked:1},
+   {phase:"round",winner:0},
+ ])expect(decode(JSON.stringify({...s,...patch}))).toBeNull();
+});

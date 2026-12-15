@@ -278,3 +278,10 @@ describe("documented rule semantics", () => {
     expect("hands" in v).toBe(false);
   });
 });
+
+it("ignores out-of-phase commands and lets a bot pass an unplayable drawn card",()=>{
+ const s=rig([n("mint",5)]);
+ expect(act(s,0,{type:"declare"})).toBe(s);
+ expect(act(s,0,{type:"challenge4"})).toBe(s);
+ expect(chooseAI({...aiView(s),phase:"drawn",legal:[]})).toEqual({type:"pass"});
+});
