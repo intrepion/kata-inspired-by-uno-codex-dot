@@ -60,7 +60,7 @@ if (out) {
 } else {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-relay-coverage-'));
   try {
-    const tests = ['tests/coverage/entry.node.mjs', 'tests/coverage/wild.node.mjs', 'tests/coverage/challenge.node.mjs'];
+    const tests = ['tests/coverage/entry.node.mjs', 'tests/coverage/wild.node.mjs', 'tests/coverage/challenge.node.mjs', 'tests/coverage/human-round.node.mjs', 'tests/coverage/recovery.node.mjs'];
     for (const test of tests) fs.accessSync(new URL(test, root), fs.constants.R_OK);
     const vitest = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'tools/coverage/vitest.mjs'],
       { cwd: root, stdio: 'inherit', env: { ...process.env, PRISM_VITEST_RAW: dir } });
@@ -99,6 +99,7 @@ if (out) {
       throw new Error('Missing one coverage runner.');
     }
     if (observed.size !== files.length) throw new Error('Missing authored runtime observations.');
+    if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(map.toJSON()), { flag: "wx" });
     for (const kind of ['lines', 'branches']) {
       const { covered, total } = map.getCoverageSummary()[kind];
       console.log(`First-party app ${kind}: ${covered}/${total} (${(100 * covered / total).toFixed(2)}%)`);

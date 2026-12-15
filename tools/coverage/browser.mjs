@@ -41,7 +41,7 @@ try{
  let ready=false;
  for(let i=0;i<60;i++){if(server.exitCode!==null)throw Error('server failed');try{ready=(await fetch(origin,{signal:AbortSignal.timeout(500)})).ok}catch{}if(ready)break;await delay(200)}
  assert.ok(ready);
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
+ browser=await chromium.launch({chromiumSandbox:true,executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
  const context=await browser.newContext();
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  await context.addInitScript(({key,fixture})=>{if(!localStorage.getItem(key))localStorage.setItem(key,fixture)},{key:saveKey,fixture});
